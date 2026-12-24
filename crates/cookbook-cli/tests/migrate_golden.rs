@@ -225,7 +225,13 @@ fn committed_recipes_keep_the_legacy_counts() {
     }
 }
 
-fn assert_amounts_survive(recipes: &BTreeMap<String, Recipe>) {
+/// Amounts the owner has changed since the migration: (legacy id, the amount it had).
+const CHANGED: &[(&str, f64)] = &[
+    // 130 g of flour, so that 20 crepes take the 260 g of the make-ahead Wellington.
+    ("crepes", 125.0),
+];
+
+fn assert_amounts_survive(recipes: &BTreeMap<String, Recipe>, changed: &[(&str, f64)]) {
     let page = legacy_page();
     for (element, recipe, legacy, _) in pairs(&page, recipes) {
         let mut found: Vec<f64> = Vec::new();
@@ -245,6 +251,9 @@ fn assert_amounts_survive(recipes: &BTreeMap<String, Recipe>) {
             if bracketed {
                 continue;
             }
+            if changed.contains(&(legacy, base)) {
+                continue;
+            }
             assert!(
                 found.iter().any(|v| (v - base).abs() < 1e-9),
                 "{legacy}: base {base} ({}) is missing",
@@ -256,12 +265,12 @@ fn assert_amounts_survive(recipes: &BTreeMap<String, Recipe>) {
 
 #[test]
 fn every_legacy_amount_survives() {
-    assert_amounts_survive(&recipes());
+    assert_amounts_survive(&recipes(), &[]);
 }
 
 #[test]
 fn every_legacy_amount_survives_the_copy_edit() {
-    assert_amounts_survive(&committed());
+    assert_amounts_survive(&committed(), CHANGED);
 }
 
 /// The migrator's own output keeps the legacy wording. The committed tree has been copy-edited,

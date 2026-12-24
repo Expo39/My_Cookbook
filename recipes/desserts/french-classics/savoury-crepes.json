@@ -1,14 +1,19 @@
 {
-  "title": "Savoury Crepes",
-  "summary": "Thin French crepes with no sugar in the batter, unlike sweet dessert crepes. Use them to wrap a Beef Wellington or serve them with savoury fillings.",
-  "servings": 5,
+  "title": "Savoury and Sweet Crepes",
+  "summary": "Thin French crepes from one simple batter: savoury to wrap a Beef Wellington or fill, or sweet for dessert with Nutella.",
+  "servings": 10,
+  "servingsNoun": {
+    "one": "crepe",
+    "other": "crepes"
+  },
   "times": {
     "prep": 10,
     "cook": 25,
     "rest": 30
   },
   "tags": [
-    "Savoury"
+    "Savoury",
+    "Sweet"
   ],
   "order": 2,
   "ingredientGroups": [
@@ -17,7 +22,7 @@
         {
           "food": "flour-plain",
           "amount": {
-            "qty": 125,
+            "qty": 130,
             "unit": "g"
           },
           "item": "plain flour"
@@ -52,6 +57,11 @@
             "unit": "pinch"
           },
           "item": "salt"
+        },
+        {
+          "food": "butter",
+          "item": "butter",
+          "note": "for the pan"
         }
       ]
     }
@@ -61,13 +71,13 @@
       "text": "Whisk the flour, eggs, milk, melted butter and salt in a bowl until smooth. Leave the batter to rest for {timer:30}."
     },
     {
-      "text": "Heat a non-stick frying pan over a medium-high heat and butter it lightly."
+      "text": "Heat a non-stick frying pan over a medium-high heat and wipe it with a little butter, again after every 2-3 crepes."
     },
     {
-      "text": "Pour a small ladleful of batter into the pan and swirl to coat the base thinly."
+      "text": "Lift the pan off the heat, pour in a small ladleful of batter and tilt to coat the base thinly."
     },
     {
-      "text": "Cook for {timer:1-2}, until the edges start to brown, then flip and cook for another 30 seconds."
+      "text": "Cook for {timer:1-2}, until the edges start to brown, then loosen the edge, flip and cook for another 30 seconds."
     },
     {
       "text": "Stack the crepes on a plate with greaseproof paper between each one."
@@ -78,7 +88,140 @@
   ],
   "tips": [
     "The key to thin crepes is to use very little batter and swirl it quickly. The first crepe is often imperfect; that is normal. You can make the crepes the day before and refrigerate them with greaseproof paper between each one.",
-    "As a guide for a Beef Wellington, about 10 crepes wrap a 1 kg fillet."
+    "As a guide for a Beef Wellington, about 10 crepes wrap a 1 kg fillet, so set the number to 20 for two. A wide pan makes fewer, larger crepes, and 6 of those can be enough."
+  ],
+  "variants": [
+    {
+      "key": "version",
+      "label": "Version",
+      "options": [
+        {
+          "key": "savoury",
+          "label": "Savoury",
+          "default": true,
+          "summary": "No sugar in the batter. For a Beef Wellington or savoury fillings."
+        },
+        {
+          "key": "sweet",
+          "label": "Sweet, with Nutella",
+          "summary": "A lightly sweet batter with vanilla, warmed and filled with Nutella. Allow 2 per person.",
+          "ingredientGroups": [
+            {
+              "name": "Batter",
+              "items": [
+                {
+                  "food": "flour-plain",
+                  "amount": {
+                    "qty": 130,
+                    "unit": "g"
+                  },
+                  "item": "plain flour"
+                },
+                {
+                  "food": "egg",
+                  "amount": {
+                    "qty": 2
+                  },
+                  "item": "eggs",
+                  "scale": "discrete"
+                },
+                {
+                  "food": "milk",
+                  "amount": {
+                    "qty": 250,
+                    "unit": "ml"
+                  },
+                  "item": "milk"
+                },
+                {
+                  "food": "butter",
+                  "amount": {
+                    "qty": 1.5,
+                    "unit": "tbsp"
+                  },
+                  "item": "melted butter"
+                },
+                {
+                  "food": "sugar",
+                  "amount": {
+                    "qty": 1,
+                    "unit": "tbsp"
+                  },
+                  "item": "sugar"
+                },
+                {
+                  "amount": {
+                    "qty": 1,
+                    "unit": "pinch"
+                  },
+                  "item": "salt"
+                },
+                {
+                  "amount": {
+                    "qty": 0.5,
+                    "unit": "tsp"
+                  },
+                  "item": "vanilla extract",
+                  "optional": true
+                },
+                {
+                  "food": "butter",
+                  "item": "butter",
+                  "note": "for the pan"
+                }
+              ]
+            },
+            {
+              "name": "Filling",
+              "items": [
+                {
+                  "amount": {
+                    "qty": 10,
+                    "unit": "tbsp"
+                  },
+                  "item": "Nutella"
+                },
+                {
+                  "item": "banana or strawberries",
+                  "note": "sliced",
+                  "optional": true
+                }
+              ]
+            }
+          ],
+          "method": [
+            {
+              "heading": "Make the crepes",
+              "text": "Whisk the flour, eggs, milk, melted butter, sugar, salt and vanilla extract in a bowl until smooth. Rest the batter in the fridge for {timer:30}, or until you are ready to cook."
+            },
+            {
+              "text": "Whisk the batter again. Heat a non-stick frying pan over a medium-high heat and wipe it with a little butter, again after every 2-3 crepes."
+            },
+            {
+              "text": "Lift the pan off the heat, pour in a small ladleful of batter and tilt to coat the base thinly."
+            },
+            {
+              "text": "Cook for about {timer:1}, then flip and cook for {timer:30s}. They brown faster than savoury crepes because of the sugar."
+            },
+            {
+              "text": "Leave to cool and stack with baking paper between each one. To make them ahead, wrap and refrigerate them, away from anything savoury."
+            },
+            {
+              "heading": "To serve",
+              "text": "Warm each crepe in a pan over a medium heat for {timer:20-30s} per side."
+            },
+            {
+              "text": "Spread with the Nutella, add the banana or strawberries if you like, and fold into quarters."
+            }
+          ],
+          "tips": [
+            "Allow 1 tbsp of Nutella for each crepe.",
+            "Nutella contains hazelnuts and milk, so check for allergies.",
+            "The first crepe is often imperfect; that is normal."
+          ]
+        }
+      ]
+    }
   ],
   "related": [
     "main-courses/beef-steak/beef-wellington"
