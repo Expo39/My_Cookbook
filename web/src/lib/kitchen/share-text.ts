@@ -25,6 +25,8 @@ export interface RecipeTextParts {
 	/** The servings as the reader has them, e.g. "6 servings". */
 	serves: string;
 	view: ScaledRecipe;
+	/** The version on the page, for a recipe that has more than one. */
+	version?: string;
 	localTitle?: string | null;
 	summary?: string;
 	/** Labelled times in order, e.g. [["Prep", "20 min"], ["Total", "1 hr"]]. */
@@ -41,6 +43,7 @@ export function recipeText({
 	title,
 	serves,
 	view,
+	version,
 	localTitle,
 	summary,
 	times = [],
@@ -48,6 +51,7 @@ export function recipeText({
 }: RecipeTextParts): string {
 	const lines = [title];
 	if (localTitle) lines.push(localTitle);
+	if (version) lines.push(`Version: ${version}`);
 	if (summary) lines.push('', summary);
 	lines.push(
 		'',

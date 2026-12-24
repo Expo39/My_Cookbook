@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { ingredients, method, waitForCore, watchErrors } from './helpers';
+import { versionTests } from './versions';
 
 const wellington = 'main-courses/beef-steak/beef-wellington';
 
@@ -245,3 +246,5 @@ test("the owner's Add a photo is a compact strip that keeps the page within the 
 	]);
 	expect(width[0]).toBeLessThanOrEqual(width[1]);
 });
+
+versionTests();

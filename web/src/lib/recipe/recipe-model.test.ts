@@ -129,3 +129,73 @@ describe('the recipe model', () => {
 		).toBe(false);
 	});
 });
+
+describe('a recipe with whole versions', () => {
+	const crepes: Recipe = {
+		title: 'Crepes',
+		summary: 'Thin.',
+		servings: 10,
+		times: { prep: 10 },
+		ingredientGroups: [{ items: [{ amount: { qty: 130, unit: 'g' }, item: 'flour' }] }],
+		steps: [{ text: 'Whisk.' }],
+		variants: [
+			{
+				key: 'version',
+				label: 'Version',
+				options: [
+					{ key: 'savoury', label: 'Savoury', default: true },
+					{
+						key: 'sweet',
+						label: 'Sweet',
+						times: { prep: 15, rest: 5 },
+						ingredientGroups: [
+							{
+								items: [
+									{ amount: { qty: 130, unit: 'g' }, item: 'flour' },
+									{ amount: { qty: 20, unit: 'g' }, item: 'sugar' }
+								]
+							}
+						],
+						method: [{ text: 'Whisk.' }, { text: 'Fill.' }]
+					}
+				]
+			}
+		]
+	};
+	const open = () => {
+		const model = new RecipeModel(
+			{ ...data, recipe: crepes, view: scaleRecipe(crepes) },
+			() => 'metric'
+		);
+		model.ready = true;
+		return model;
+	};
+
+	it('shows the chosen list, method and times, and keeps the servings', () => {
+		const model = open();
+		model.setServings(20);
+		model.setVariant('version', 'sweet');
+		expect(model.view.groups[0].items.map((item) => item.text)).toEqual([
+			'260 g flour',
+			'40 g sugar'
+		]);
+		expect(model.recipe.steps).toHaveLength(2);
+		expect(model.times).toEqual({ prep: 15, rest: 5, total: 20 });
+		expect(model.versionLabel).toBe('Sweet');
+		expect(model.search('')).toBe('?serves=20&v=version:sweet');
+
+		model.setVariant('version', 'savoury');
+		expect(model.view.steps).toHaveLength(1);
+		expect(model.times).toBeUndefined();
+	});
+
+	it('scales by an ingredient only one version has, then keeps the servings on leaving it', () => {
+		const model = open();
+		model.setVariant('version', 'sweet');
+		model.scale = { kind: 'have', key: 'sugar', qty: 40, unit: 'g' };
+		expect(model.view.servings).toBe(20);
+		model.setVariant('version', 'savoury');
+		expect(model.view.servings).toBe(20);
+		expect(model.view.warnings).toEqual([]);
+	});
+});

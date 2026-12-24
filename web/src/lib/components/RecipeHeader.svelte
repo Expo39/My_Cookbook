@@ -36,7 +36,7 @@
 	} = $props();
 
 	const recipe = $derived(model.data.recipe);
-	const times = $derived(card.times);
+	const times = $derived(model.times ?? card.times);
 	const photo = $derived(photoOf(card.image));
 	const saved = $derived(favourites.has(card.id));
 	const timings = $derived(

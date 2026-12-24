@@ -124,6 +124,18 @@ Displayed ranges use an en dash in the site. Timer values are minutes unless the
       "steps": { "infuse": "Split the pod lengthwise..." },
       "tips": ["Vanilla pods give the most authentic flavour..."] } ] }
 ```
+An option can also be a whole version of the recipe, for two ways of making a dish that differ too much to swap line by line:
+
+| option field | replaces |
+|---|---|
+| `summary` | nothing: one line on what the version is, shown under the menu |
+| `times` | the recipe's `times` |
+| `ingredientGroups` | the whole ingredient list |
+| `method` | all the `steps`, with their own headings |
+| `tips` | the recipe's tips |
+
+A variant with such an option is shown as a menu above the servings, on a phone and on a computer; other variants are buttons beside the scaling controls. `beef-wellington.json` (Classic, or Make ahead, bake away) and `savoury-crepes.json` (Savoury, or Sweet) use it. All versions share the recipe's `servings`, so write every version for that number. The checklist holds a version's list and method to the same rules as the recipe's own.
+
 Each option replaces the ingredients and steps by key. If `tips` is given, it replaces the recipe's tips.
 
 ## Scaling rules

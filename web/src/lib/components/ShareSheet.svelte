@@ -59,7 +59,8 @@
 			localTitle: model.data.recipe.titleLocal,
 			summary: model.data.recipe.summary,
 			serves,
-			times: timeLabels(card.times),
+			version: model.versionLabel,
+			times: timeLabels(model.times ?? card.times),
 			view: model.view,
 			link: local ? undefined : link()
 		});
@@ -93,7 +94,7 @@
 				? await loadPhoto(`${base}/img/${card.id}/${widthUpTo(info.widths, 1600)}.jpg`)
 				: null;
 			const content = cardContent({
-				card,
+				card: { ...card, times: model.times ?? card.times },
 				recipe: model.data.recipe,
 				view: model.view,
 				section: model.data.section,

@@ -136,7 +136,7 @@ The form sits beside the checks ("Before you save") and a live preview. On a pho
 - **Method.** One field per step. **Add a heading** opens an optional heading, above the step and the ones after it, for a method in stages ("Day 1: the night before"). **Hands-on time** and **Waiting time** take minutes, each with an "i". For the cookbook's own recipes, **Add to this step** puts a timer or a temperature into the step as a token (`{timer:25}`, `{temp:180}`); [RECIPE_FORMAT.md](RECIPE_FORMAT.md) lists the tokens. A step never repeats an amount: it names the ingredient ("add the butter") or says how much in words ("half the olive oil", "the rest of the stock"), and the checklist stops a save with `E-STEP-AMOUNT` when a step has an amount such as "1 tbsp" in it, explaining how to write it instead.
 - **Tips.** The recipe's tips, one per row.
 - **Related recipes.** Other recipes that pair with this one, chosen by searching.
-- **Variants.** Shown and kept exactly as they are, but not editable in the form. Change them in the recipe's JSON file.
+- **Variants and versions.** Shown and kept exactly as they are, but not editable in the form. Change them in the recipe's JSON file.
 - **Delete.** Only on an existing recipe (see [Deleting a recipe](#deleting-a-recipe)).
 
 ### Before you save

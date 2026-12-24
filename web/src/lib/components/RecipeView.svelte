@@ -90,6 +90,12 @@
 	// Loaded when first needed, so a page that is never cooked from does not carry it.
 	let CookMode = $state.raw<typeof import('./CookMode.svelte').default>();
 
+	/** The chosen version's steps come from the core, so cook mode waits for it (or for it to fail). */
+	let coreFailed = $state(false);
+	const cookReady = $derived(
+		model.ready || coreFailed || Object.keys(model.chosenVariants).length === 0
+	);
+
 	const cookHref = $derived(model.search('?cook'));
 	const description = $derived(
 		data.recipe.summary.length > 155
@@ -140,7 +146,10 @@
 		window.addEventListener('focus', look);
 		loadCore()
 			.then(() => (model.ready = true))
-			.catch(() => chrome.notify('Scaling could not load. The recipe is shown as written.', 6000));
+			.catch(() => {
+				coreFailed = true;
+				chrome.notify('Scaling could not load. The recipe is shown as written.', 6000);
+			});
 		return () => {
 			chrome.hasActionBar = false;
 			document.removeEventListener('visibilitychange', look);
@@ -174,7 +183,7 @@
 			const next =
 				value === null
 					? null
-					: Math.min(Math.max(1, Math.floor(Number(value)) || 1), model.view.steps.length);
+					: Math.min(Math.max(1, Math.floor(Number(value)) || 1), model.recipe.steps.length);
 			if (next !== null && cookStep === null) cookEntry = seenUrl ? 'link' : 'load';
 			seenUrl = true;
 			cookStep = next;
@@ -305,7 +314,7 @@
 />
 
 <article class:printing class:settling={!model.ready}>
-	{#if !hydrated || (cookStep !== null && !CookMode)}
+	{#if !hydrated || (cookStep !== null && !(CookMode && cookReady))}
 		<!-- Drawn only when the address asks for cook mode (the script in app.html), so a reload
 		     goes straight to it instead of showing the recipe first. -->
 		<div class="cook-cover" aria-hidden="true">
@@ -412,12 +421,19 @@
 	{/if}
 
 	<ActionBar {model} {cookHref} onshare={share} />
-	{#if hydrated && cookStep !== null && CookMode}
-		<CookMode {model} {recipe} {ticks} step={cookStep} onstep={cookTo} onexit={exitCook} />
+	{#if hydrated && cookStep !== null && CookMode && cookReady}
+		<CookMode
+			{model}
+			{recipe}
+			{ticks}
+			step={Math.min(cookStep, model.view.steps.length)}
+			onstep={cookTo}
+			onexit={exitCook}
+		/>
 	{/if}
 	{#if hydrated}<ShareSheet bind:this={sheet} {card} {model} {local} onprint={printRecipe} />{/if}
 	{#if hydrated && ai}
-		<SousChef bind:this={chef} client={ai} recipeId={card.id} recipe={data.recipe} />
+		<SousChef bind:this={chef} client={ai} recipeId={card.id} recipe={model.recipe} />
 	{/if}
 	{#if printing}
 		<PrintSheet

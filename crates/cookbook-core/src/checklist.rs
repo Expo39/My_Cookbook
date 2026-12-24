@@ -4,8 +4,10 @@ use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 
 use crate::{
-    scale::{ScaleOptions, ScaleRequest, scale},
-    schema::{Amount, Ingredient, Qty, Recipe, Section, Unit},
+    scale::{ScaleOptions, ScaleRequest, apply_variants, scale},
+    schema::{
+        Amount, Ingredient, IngredientGroup, Qty, Recipe, Section, Step, Unit, VariantOption,
+    },
     tokens::{Segment, parse_tokens},
     units::{UnitSystem, convert, unit_options},
 };
@@ -186,6 +188,48 @@ const LEAVENERS: &[&str] = &[
     "cream-of-tartar",
 ];
 
+/// The recipe's ingredient groups and those of every variant option with its own list, with their paths.
+fn all_groups(r: &Recipe) -> Vec<(String, &IngredientGroup)> {
+    let mut out: Vec<_> = r
+        .ingredient_groups
+        .iter()
+        .enumerate()
+        .map(|(g, group)| (format!("ingredientGroups[{g}]"), group))
+        .collect();
+    for (base, option) in all_options(r) {
+        for (g, group) in option.ingredient_groups.iter().enumerate() {
+            out.push((format!("{base}.ingredientGroups[{g}]"), group));
+        }
+    }
+    out
+}
+
+/// The recipe's steps and those of every variant option with its own method, with their paths.
+fn all_steps(r: &Recipe) -> Vec<(String, &Step)> {
+    let mut out: Vec<_> = r
+        .steps
+        .iter()
+        .enumerate()
+        .map(|(i, step)| (format!("steps[{i}]"), step))
+        .collect();
+    for (base, option) in all_options(r) {
+        for (i, step) in option.method.iter().enumerate() {
+            out.push((format!("{base}.method[{i}]"), step));
+        }
+    }
+    out
+}
+
+fn all_options(r: &Recipe) -> impl Iterator<Item = (String, &VariantOption)> {
+    r.variants.iter().enumerate().flat_map(|(v, variant)| {
+        variant
+            .options
+            .iter()
+            .enumerate()
+            .map(move |(o, option)| (format!("variants[{v}].options[{o}]"), option))
+    })
+}
+
 struct Checker<'a> {
     recipe: &'a Recipe,
     subject: String,
@@ -340,11 +384,11 @@ impl Checker<'_> {
         if r.steps.is_empty() {
             self.error("E-SCHEMA-STEPS", "steps", "at least one step is required");
         }
-        for (i, step) in r.steps.iter().enumerate() {
+        for (path, step) in all_steps(r) {
             if step.text.trim().is_empty() {
                 self.error(
                     "E-SCHEMA-BLANK",
-                    format!("steps[{i}].text"),
+                    format!("{path}.text"),
                     "the step is empty",
                 );
             }
@@ -373,12 +417,12 @@ impl Checker<'_> {
                 self.error("E-PAN-SIZE", "pan", "pan sizes are positive centimetres: one for round, two for rect, one or two for square");
             }
         }
-        for (g, group) in r.ingredient_groups.iter().enumerate() {
+        for (path, group) in all_groups(r) {
             if let Some(total) = &group.total {
-                self.amount(&format!("ingredientGroups[{g}].total"), total);
+                self.amount(&format!("{path}.total"), total);
             }
             for (i, ing) in group.items.iter().enumerate() {
-                self.ingredient(&format!("ingredientGroups[{g}].items[{i}]"), ing);
+                self.ingredient(&format!("{path}.items[{i}]"), ing);
             }
         }
         if let Some(image) = &r.image
@@ -388,27 +432,34 @@ impl Checker<'_> {
         }
     }
 
+    fn key(&mut self, path: &str, key: &str, taken: &mut BTreeSet<String>) {
+        if !is_key(key) {
+            self.error(
+                "E-KEY-FORMAT",
+                path,
+                format!("'{key}' may only use letters, digits, - _ ."),
+            );
+        }
+        if !taken.insert(key.to_owned()) {
+            self.error(
+                "E-KEY-DUPLICATE",
+                path,
+                format!("ingredient key '{key}' is used twice"),
+            );
+        }
+    }
+
     fn keys_and_tokens(&mut self) -> BTreeSet<String> {
         let r = self.recipe;
         let mut keys = BTreeSet::new();
         for (g, group) in r.ingredient_groups.iter().enumerate() {
             for (i, ing) in group.items.iter().enumerate() {
                 let Some(key) = &ing.key else { continue };
-                let path = format!("ingredientGroups[{g}].items[{i}].key");
-                if !is_key(key) {
-                    self.error(
-                        "E-KEY-FORMAT",
-                        &path,
-                        format!("'{key}' may only use letters, digits, - _ ."),
-                    );
-                }
-                if !keys.insert(key.clone()) {
-                    self.error(
-                        "E-KEY-DUPLICATE",
-                        path,
-                        format!("ingredient key '{key}' is used twice"),
-                    );
-                }
+                self.key(
+                    &format!("ingredientGroups[{g}].items[{i}].key"),
+                    key,
+                    &mut keys,
+                );
             }
         }
         let mut step_keys = BTreeSet::new();
@@ -424,11 +475,9 @@ impl Checker<'_> {
             }
         }
 
-        let mut texts: Vec<(String, &str)> = r
-            .steps
-            .iter()
-            .enumerate()
-            .map(|(i, s)| (format!("steps[{i}].text"), s.text.as_str()))
+        let mut texts: Vec<(String, &str)> = all_steps(r)
+            .into_iter()
+            .map(|(path, s)| (format!("{path}.text"), s.text.as_str()))
             .collect();
         for (v, variant) in r.variants.iter().enumerate() {
             for (o, option) in variant.options.iter().enumerate() {
@@ -522,6 +571,24 @@ impl Checker<'_> {
                     }
                     self.ingredient(&path, ing);
                 }
+                if !option.ingredient_groups.is_empty()
+                    && option.ingredient_groups.iter().all(|g| g.items.is_empty())
+                {
+                    self.error(
+                        "E-SCHEMA-INGREDIENTS",
+                        format!("{base}.ingredientGroups"),
+                        "at least one ingredient is required",
+                    );
+                }
+                let mut own_keys = BTreeSet::new();
+                for (g, group) in option.ingredient_groups.iter().enumerate() {
+                    for (i, ing) in group.items.iter().enumerate() {
+                        if let Some(key) = &ing.key {
+                            let path = format!("{base}.ingredientGroups[{g}].items[{i}].key");
+                            self.key(&path, key, &mut own_keys);
+                        }
+                    }
+                }
                 for key in option.steps.keys() {
                     if !step_keys.contains(key.as_str()) {
                         self.error(
@@ -599,6 +666,7 @@ impl Checker<'_> {
         ];
         let mut seen = BTreeSet::new();
         for variants in selections {
+            let applied = apply_variants(r, &variants);
             for (request, label) in &requests {
                 let scaled = scale(
                     r,
@@ -616,7 +684,7 @@ impl Checker<'_> {
                     let items = group.items.iter().enumerate().filter_map(|(i, item)| {
                         let shown = item.amount.as_ref()?;
                         let each = r.precise
-                            && r.ingredient_groups[g]
+                            && applied.ingredient_groups[g]
                                 .items
                                 .get(i)
                                 .is_some_and(|b| b.each.is_some());
@@ -668,14 +736,14 @@ impl Checker<'_> {
     fn unit_toggles(&mut self) {
         let r = self.recipe;
         let mut amounts: Vec<(String, &Amount)> = Vec::new();
-        for (g, group) in r.ingredient_groups.iter().enumerate() {
+        for (path, group) in all_groups(r) {
             if let Some(t) = &group.total {
-                amounts.push((format!("ingredientGroups[{g}].total"), t));
+                amounts.push((format!("{path}.total"), t));
             }
             for (i, ing) in group.items.iter().enumerate() {
                 for (name, a) in [("amount", &ing.amount), ("alt", &ing.alt)] {
                     if let Some(a) = a {
-                        amounts.push((format!("ingredientGroups[{g}].items[{i}].{name}"), a));
+                        amounts.push((format!("{path}.items[{i}].{name}"), a));
                     }
                 }
             }
@@ -730,10 +798,10 @@ impl Checker<'_> {
     /// and the words kept out of the item.
     fn seasoning_to_taste(&mut self) {
         let r = self.recipe;
-        for (g, group) in r.ingredient_groups.iter().enumerate() {
+        for (group_path, group) in all_groups(r) {
             for (i, ing) in group.items.iter().enumerate() {
                 let item = ing.item.as_deref().unwrap_or_default().to_lowercase();
-                let path = format!("ingredientGroups[{g}].items[{i}]");
+                let path = format!("{group_path}.items[{i}]");
                 if item.contains("to taste") {
                     self.warn(
                         "W-TO-TASTE",
@@ -791,10 +859,10 @@ impl Checker<'_> {
                 }
             }
         };
-        for (g, group) in r.ingredient_groups.iter().enumerate() {
+        for (path, group) in all_groups(r) {
             if let Some(name) = &group.name {
                 ingredient_fields(
-                    format!("ingredientGroups[{g}]"),
+                    path.clone(),
                     &Ingredient {
                         item: Some(name.clone()),
                         ..Ingredient::default()
@@ -802,20 +870,21 @@ impl Checker<'_> {
                 );
             }
             for (i, ing) in group.items.iter().enumerate() {
-                ingredient_fields(format!("ingredientGroups[{g}].items[{i}]"), ing);
+                ingredient_fields(format!("{path}.items[{i}]"), ing);
             }
         }
-        let mut step_texts: Vec<(String, &str)> = r
-            .steps
-            .iter()
-            .enumerate()
-            .map(|(i, s)| (format!("steps[{i}].text"), s.text.as_str()))
+        let mut step_texts: Vec<(String, &str)> = all_steps(r)
+            .into_iter()
+            .map(|(path, s)| (format!("{path}.text"), s.text.as_str()))
             .collect();
         for (v, variant) in r.variants.iter().enumerate() {
             fields.push((format!("variants[{v}].label"), variant.label.clone()));
             for (o, option) in variant.options.iter().enumerate() {
                 let base = format!("variants[{v}].options[{o}]");
                 fields.push((format!("{base}.label"), option.label.clone()));
+                if let Some(summary) = &option.summary {
+                    fields.push((format!("{base}.summary"), summary.clone()));
+                }
                 for (key, text) in &option.steps {
                     step_texts.push((format!("{base}.steps.{key}"), text));
                 }
@@ -1501,6 +1570,25 @@ mod tests {
             ("soup.json", "E-SECTION-MISSING"),
         ] {
             assert!(codes(&run(path, BASE)).contains(&expected), "{path}");
+        }
+    }
+
+    #[test]
+    fn an_option_with_its_own_list_and_method_is_checked_like_the_recipe() {
+        let json = BASE.replace(
+            r#""related""#,
+            r#""variants": [{ "key": "v", "label": "V", "options": [
+              { "key": "a", "label": "A" },
+              { "key": "b", "label": "B",
+                "ingredientGroups": [
+                  { "items": [{ "item": "flour", "note": "about 200 g" }] },
+                  { "items": [{ "item": "x" }] }, { "items": [{ "item": "y" }] }],
+                "method": [{ "text": "Add 1 tbsp oil." }, { "text": " " }] }] }], "related""#,
+        );
+        let results = run("mains/soup.json", &json);
+        let ids = codes(&results);
+        for id in ["E-INGREDIENT-NUMBER", "E-STEP-AMOUNT", "E-SCHEMA-BLANK"] {
+            assert!(ids.contains(&id), "{id} missing from {ids:?}");
         }
     }
 

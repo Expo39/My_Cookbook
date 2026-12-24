@@ -34,7 +34,8 @@
 	const view = $derived(model.view);
 	const facts = $derived([
 		['Serves', servingsText(view.servings, recipe.servingsNoun)],
-		...timeLabels(card.times),
+		...(model.versionLabel ? [['Version', model.versionLabel]] : []),
+		...timeLabels(model.times ?? card.times),
 		...(recipe.difficulty ? [['Difficulty', recipe.difficulty]] : [])
 	]);
 </script>
