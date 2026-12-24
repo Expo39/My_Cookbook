@@ -215,13 +215,25 @@ pub struct Variant {
     pub options: Vec<VariantOption>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, JsonSchema)]
-#[serde(deny_unknown_fields)]
+#[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize, JsonSchema)]
+#[serde(deny_unknown_fields, rename_all = "camelCase")]
 pub struct VariantOption {
     pub key: String,
     pub label: String,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub default: Option<bool>,
+    /// One line on what this option is, shown under the choice.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub summary: Option<String>,
+    /// The times of this option, in place of the recipe's.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub times: Option<Times>,
+    /// A whole ingredient list, in place of the recipe's.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ingredient_groups: Vec<IngredientGroup>,
+    /// A whole method, in place of the recipe's steps.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub method: Vec<Step>,
     /// Replacement ingredients, keyed by the key of the ingredient they replace.
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub ingredients: BTreeMap<String, Ingredient>,

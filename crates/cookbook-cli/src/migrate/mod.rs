@@ -189,6 +189,7 @@ fn vanilla_variant(base: &Recipe) -> Result<Variant, String> {
             ingredients: BTreeMap::from([(VANILLA_KEY.to_owned(), ingredient)]),
             steps: BTreeMap::from([(VANILLA_STEP_KEY.to_owned(), step.to_owned())]),
             tips: Some(vec![tip.to_owned()]),
+            ..VariantOption::default()
         };
     Ok(Variant {
         key: VANILLA_KEY.to_owned(),
@@ -198,9 +199,7 @@ fn vanilla_variant(base: &Recipe) -> Result<Variant, String> {
                 key: "extract".to_owned(),
                 label: "Extract".to_owned(),
                 default: Some(true),
-                ingredients: BTreeMap::new(),
-                steps: BTreeMap::new(),
-                tips: None,
+                ..VariantOption::default()
             },
             option(
                 "essence",

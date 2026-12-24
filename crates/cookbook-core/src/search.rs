@@ -40,6 +40,21 @@ impl RecipeSummary {
                     food: i.food.clone(),
                     optional: i.optional,
                 })
+                // What only another version of the recipe uses is found by search, but is never
+                // counted as missing.
+                .chain(
+                    recipe
+                        .variants
+                        .iter()
+                        .flat_map(|v| &v.options)
+                        .flat_map(|o| &o.ingredient_groups)
+                        .flat_map(|g| &g.items)
+                        .map(|i| SummaryIngredient {
+                            item: i.item.clone().unwrap_or_default(),
+                            food: i.food.clone(),
+                            optional: true,
+                        }),
+                )
                 .collect(),
         }
     }

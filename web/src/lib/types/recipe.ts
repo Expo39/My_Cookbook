@@ -265,6 +265,10 @@ export interface Variant {
 export interface VariantOption {
 	default?: boolean | null;
 	/**
+	 * A whole ingredient list, in place of the recipe's.
+	 */
+	ingredientGroups?: IngredientGroup[];
+	/**
 	 * Replacement ingredients, keyed by the key of the ingredient they replace.
 	 */
 	ingredients?: {
@@ -273,11 +277,23 @@ export interface VariantOption {
 	key: string;
 	label: string;
 	/**
+	 * A whole method, in place of the recipe's steps.
+	 */
+	method?: Step[];
+	/**
 	 * Replacement step texts, keyed by the key of the step they replace.
 	 */
 	steps?: {
 		[k: string]: string;
 	};
+	/**
+	 * One line on what this option is, shown under the choice.
+	 */
+	summary?: string | null;
+	/**
+	 * The times of this option, in place of the recipe's.
+	 */
+	times?: Times | null;
 	tips?: string[] | null;
 }
 /**

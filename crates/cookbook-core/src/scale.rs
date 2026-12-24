@@ -195,7 +195,8 @@ pub struct ScaledRecipe {
     pub hints: Vec<String>,
 }
 
-/// Replaces ingredients, steps and tips by key for the chosen option of each variant.
+/// Applies the chosen option of each variant: first its whole ingredient list, method and times, if
+/// it has them, then its replacements by key, then its tips.
 pub fn apply_variants(recipe: &Recipe, selection: &BTreeMap<String, String>) -> Recipe {
     let mut out = recipe.clone();
     for variant in &recipe.variants {
@@ -205,6 +206,15 @@ pub fn apply_variants(recipe: &Recipe, selection: &BTreeMap<String, String>) -> 
             .or_else(|| variant.options.iter().find(|o| o.default == Some(true)))
             .or_else(|| variant.options.first());
         let Some(option) = chosen else { continue };
+        if !option.ingredient_groups.is_empty() {
+            out.ingredient_groups.clone_from(&option.ingredient_groups);
+        }
+        if !option.method.is_empty() {
+            out.steps.clone_from(&option.method);
+        }
+        if option.times.is_some() {
+            out.times = option.times;
+        }
         for item in out
             .ingredient_groups
             .iter_mut()
@@ -822,6 +832,43 @@ mod tests {
             assert_eq!(s.factor, 1.0);
             assert_eq!(s.warnings[0].code, "scale-invalid");
         }
+    }
+
+    #[test]
+    fn an_option_can_replace_the_whole_list_method_and_times() {
+        let recipe = parse_recipe(
+            r#"{
+            "title": "Crepes", "summary": "Thin.", "servings": 10,
+            "times": { "prep": 10 },
+            "ingredientGroups": [{ "items": [{ "amount": { "qty": 130, "unit": "g" }, "item": "flour" }] }],
+            "steps": [{ "text": "Whisk." }],
+            "tips": ["Kept."],
+            "variants": [{ "key": "version", "label": "Version", "options": [
+              { "key": "savoury", "label": "Savoury" },
+              { "key": "sweet", "label": "Sweet", "times": { "prep": 15 },
+                "ingredientGroups": [
+                  { "name": "Batter", "items": [{ "amount": { "qty": 130, "unit": "g" }, "item": "flour" }] },
+                  { "name": "Filling", "items": [{ "amount": { "qty": 150, "unit": "g" }, "item": "sugar" }] }],
+                "method": [{ "text": "Whisk." }, { "text": "Fill." }] }
+            ] }] }"#,
+        )
+        .unwrap();
+        let sweet = BTreeMap::from([("version".to_owned(), "sweet".to_owned())]);
+        let applied = apply_variants(&recipe, &sweet);
+        assert_eq!(applied.times.and_then(|t| t.prep), Some(15));
+        let options = ScaleOptions {
+            variants: sweet,
+            ..ScaleOptions::default()
+        };
+        let scaled = scale(&recipe, &ScaleRequest::Servings(20.0), &options);
+        assert_eq!(scaled.groups.len(), 2);
+        assert_eq!(scaled.groups[1].items[0].text, "300 g sugar");
+        assert_eq!(scaled.steps.len(), 2);
+        assert_eq!(scaled.tips, ["Kept."]);
+
+        let written = apply_variants(&recipe, &BTreeMap::new());
+        assert_eq!(written.ingredient_groups, recipe.ingredient_groups);
+        assert_eq!(written.steps, recipe.steps);
     }
 
     #[test]
