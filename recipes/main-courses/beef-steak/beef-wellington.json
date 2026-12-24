@@ -131,6 +131,375 @@
     "Temperature is critical: aim for 52-55 °C inside for medium-rare, and use a meat thermometer. A single fillet cooks slightly faster than two separate ones. A traditional Wellington uses savoury crepes as a moisture barrier between the duxelles and the pastry, but they are optional. Pair it with a full-bodied red such as Cabernet Sauvignon, Bordeaux or Syrah. For clean slices, use a very sharp knife and wipe it between cuts.",
     "Serve with Orange Asparagus, and use Savoury Crepes for wrapping if you like."
   ],
+  "variants": [
+    {
+      "key": "version",
+      "label": "Version",
+      "options": [
+        {
+          "key": "classic",
+          "label": "Classic",
+          "default": true,
+          "summary": "Seared and chilled the night before, then assembled and baked at home. Crepes are optional."
+        },
+        {
+          "key": "make-ahead",
+          "label": "Make ahead, bake away",
+          "summary": "Wrapped in savoury crepes, with a marrow-bone red wine sauce. Prepared the evening before, wrapped in pastry in the morning and baked where you are eating. No thermometer needed.",
+          "times": {
+            "prep": 240,
+            "cook": 40,
+            "rest": 20
+          },
+          "ingredientGroups": [
+            {
+              "name": "Beef",
+              "items": [
+                {
+                  "amount": {
+                    "qty": 1000,
+                    "unit": "g"
+                  },
+                  "item": "chateaubriand beef fillet"
+                },
+                {
+                  "food": "salt",
+                  "amount": {
+                    "qty": 1,
+                    "unit": "tsp"
+                  },
+                  "item": "salt",
+                  "note": "for the beef"
+                },
+                {
+                  "amount": {
+                    "qty": 0.5,
+                    "unit": "tsp"
+                  },
+                  "item": "black pepper",
+                  "note": "for the beef"
+                },
+                {
+                  "food": "olive-oil",
+                  "amount": {
+                    "qty": 1,
+                    "unit": "tbsp"
+                  },
+                  "item": "olive oil",
+                  "note": "for searing the first piece",
+                  "scale": "fixed"
+                },
+                {
+                  "amount": {
+                    "qty": 2.5,
+                    "unit": "tbsp"
+                  },
+                  "item": "Dijon mustard"
+                }
+              ]
+            },
+            {
+              "name": "Red wine sauce",
+              "items": [
+                {
+                  "amount": {
+                    "qty": 275,
+                    "unit": "g"
+                  },
+                  "item": "beef trimmings"
+                },
+                {
+                  "amount": {
+                    "qty": 250,
+                    "unit": "g"
+                  },
+                  "item": "marrow bones",
+                  "note": "cut into short pieces or split lengthwise"
+                },
+                {
+                  "amount": {
+                    "qty": 2.5
+                  },
+                  "item": "shallots",
+                  "note": "chopped",
+                  "scale": "discrete"
+                },
+                {
+                  "amount": {
+                    "qty": 375,
+                    "unit": "ml"
+                  },
+                  "item": "red wine"
+                },
+                {
+                  "amount": {
+                    "qty": 475,
+                    "unit": "ml"
+                  },
+                  "item": "beef stock"
+                },
+                {
+                  "item": "beef fat",
+                  "note": "from roasting the trimmings, for searing and frying"
+                }
+              ]
+            },
+            {
+              "name": "Mushrooms",
+              "items": [
+                {
+                  "amount": {
+                    "qty": 630,
+                    "unit": "g"
+                  },
+                  "item": "chestnut mushrooms"
+                },
+                {
+                  "amount": {
+                    "qty": 1.5,
+                    "unit": "tsp"
+                  },
+                  "item": "fresh thyme leaves"
+                },
+                {
+                  "food": "salt",
+                  "amount": {
+                    "qty": 0.5,
+                    "unit": "tsp"
+                  },
+                  "item": "salt",
+                  "note": "for the mushrooms"
+                },
+                {
+                  "amount": {
+                    "qty": 0.25,
+                    "unit": "tsp"
+                  },
+                  "item": "black pepper",
+                  "note": "for the mushrooms"
+                }
+              ]
+            },
+            {
+              "name": "Savoury crepes",
+              "items": [
+                {
+                  "food": "flour-plain",
+                  "amount": {
+                    "qty": 130,
+                    "unit": "g"
+                  },
+                  "item": "plain flour"
+                },
+                {
+                  "food": "egg",
+                  "amount": {
+                    "qty": 2
+                  },
+                  "item": "eggs",
+                  "scale": "discrete"
+                },
+                {
+                  "food": "milk",
+                  "amount": {
+                    "qty": 250,
+                    "unit": "ml"
+                  },
+                  "item": "milk"
+                },
+                {
+                  "food": "butter",
+                  "amount": {
+                    "qty": 1.5,
+                    "unit": "tbsp"
+                  },
+                  "item": "melted butter"
+                },
+                {
+                  "food": "salt",
+                  "amount": {
+                    "qty": 1,
+                    "unit": "pinch"
+                  },
+                  "item": "salt",
+                  "note": "for the batter"
+                },
+                {
+                  "food": "butter",
+                  "item": "butter",
+                  "note": "for the pan"
+                }
+              ]
+            },
+            {
+              "name": "To wrap",
+              "items": [
+                {
+                  "amount": {
+                    "qty": 10
+                  },
+                  "item": "slices Parma ham",
+                  "scale": "discrete"
+                },
+                {
+                  "amount": {
+                    "qty": 500,
+                    "unit": "g"
+                  },
+                  "item": "puff pastry"
+                },
+                {
+                  "amount": {
+                    "qty": 3
+                  },
+                  "item": "egg yolks",
+                  "scale": "discrete"
+                },
+                {
+                  "food": "flour-plain",
+                  "amount": {
+                    "qty": 1.5,
+                    "unit": "tbsp"
+                  },
+                  "item": "plain flour",
+                  "note": "for dusting"
+                }
+              ]
+            }
+          ],
+          "method": [
+            {
+              "heading": "The evening before: roast the bones and rest the batter",
+              "text": "If the puff pastry is frozen, move it from the freezer to the fridge."
+            },
+            {
+              "text": "Take the beef out of the fridge. Preheat the oven to {temp:220/200}, with the rack in the middle."
+            },
+            {
+              "text": "Spread the beef trimmings and the marrow bones on a large oven tray in a single layer. Stand the bones upright, or cut side up if they are split. Roast for about {timer:20|marrow}, until the marrow is soft and just bubbling."
+            },
+            {
+              "text": "Meanwhile, make the crepe batter: whisk the plain flour, eggs, milk, melted butter and salt until smooth. Leave to rest for at least {timer:30|batter}."
+            },
+            {
+              "heading": "The evening before: sear the beef",
+              "text": "Pat the beef dry and season it with the salt and the black pepper. If a piece is flat or floppy, tie 3-4 rings of twine around it. If it is round and firm, skip the twine."
+            },
+            {
+              "text": "Heat a frying pan over a high heat for {timer:3|pan}, then add the olive oil. If the pan is non-stick, use a medium-high heat and add the oil from the start."
+            },
+            {
+              "text": "When the oil shimmers, lay one piece of beef in the pan and leave it still for {timer:2|side}. Give it a quarter turn with tongs and leave it for the same time again, until all 4 sides are dark brown. Stand it on each end for {timer:1|end}, holding it with the tongs, then take the pan off the heat."
+            },
+            {
+              "text": "Take out the oven tray, spoon off a little of the beef fat for searing and turn the trimmings. Hold each bone with a cloth and scoop the marrow into a small bowl. Cover the marrow, let it cool and refrigerate it."
+            },
+            {
+              "text": "Put the empty bones back on the tray and return it to the oven for about {timer:20|bones}, until everything is dark brown."
+            },
+            {
+              "text": "If there is more than one piece of beef, wipe the pan carefully and sear the next in the beef fat in the same way, or in more olive oil if there is not enough fat. Measure the thickest part of each piece and write it down, as it sets the baking time. Leave to cool."
+            },
+            {
+              "heading": "The evening before: start the sauce",
+              "text": "Place the hot tray on a heatproof surface and move the trimmings and bones to a plate. Pour the beef fat into a heatproof jar, but keep the brown bits on the tray."
+            },
+            {
+              "text": "Heat a small glass of the red wine in a large, deep pot over a medium heat until steaming. Pour it onto the tray, scrape up the brown bits with a wooden spoon and tip everything into a bowl. Skip this if the bits are black. If the tray is glass or ceramic, let it cool for {timer:5|tray} first."
+            },
+            {
+              "text": "In the same pot, cook the shallots in a spoonful of the beef fat over a medium heat for {timer:5|shallots}, until soft. Add the bowl of wine and the rest of the red wine. Boil over a medium-high heat, without a lid, for {timer:15-20|wine}, until reduced by half."
+            },
+            {
+              "text": "While the wine reduces, pulse the mushrooms to coarse crumbs in batches, or chop them finely by hand. Squeeze out the water in a clean tea towel."
+            },
+            {
+              "heading": "The evening before: simmer the sauce and cook the mushrooms",
+              "text": "Add the trimmings and the empty bones to the pot, then the beef stock. If they are not covered, top up with water. Simmer over a low heat, without a lid, for at least {timer:60|sauce}, with only small bubbles. Spoon off any fat or foam."
+            },
+            {
+              "text": "Meanwhile, fry the mushrooms in batches over a high heat, or medium-high if the pan is non-stick, each with some of the beef fat and the thyme leaves. Cook until dry and clumping."
+            },
+            {
+              "text": "Season the mushrooms with their salt and black pepper. Spread them on a clean tray, let them cool and refrigerate."
+            },
+            {
+              "heading": "The evening before: mustard, crepes and straining",
+              "text": "Cut off any twine. Brush the beef all over with the Dijon mustard and refrigerate."
+            },
+            {
+              "text": "Heat a non-stick pan over a medium-high heat and wipe it with a little butter, again after every 2-3 crepes. Lift the pan off the heat, add a small ladleful of batter and tilt to coat the base thinly. Cook for {timer:1-2|crepe}, loosen the edge, flip and cook for {timer:30s|flip}. Stack the crepes with baking paper and leave to cool."
+            },
+            {
+              "text": "Between crepes, lift the bones out of the sauce with tongs and pour the rest through a fine sieve into a clean pot. Keep the liquid, as this is the sauce, and discard the solids. If there is more than you need, boil it over a medium-high heat for {timer:15-25|reduce}."
+            },
+            {
+              "text": "Taste the sauce and add salt only if needed, a little at a time. Cool it in a wide dish, then refrigerate it within 2 hours."
+            },
+            {
+              "heading": "The evening before: roll",
+              "text": "Start only when everything is cold. For each Wellington, overlap its share of the crepes on a double sheet of cling film, with no gaps. Spread over its share of the mushrooms and lay the Parma ham on top."
+            },
+            {
+              "text": "Pat the beef dry and place it in the centre. Use the cling film to roll it very tightly, then twist the ends. Refrigerate overnight.",
+              "time": {
+                "active": 15,
+                "passive": 600
+              }
+            },
+            {
+              "heading": "In the morning: wrap in pastry",
+              "text": "Take the puff pastry out of the fridge {timer:10|pastry} before rolling it, one Wellington's worth at a time. Beat the egg yolks."
+            },
+            {
+              "text": "For each Wellington, dust the surface with flour and roll the puff pastry to 3-4 mm thick, about 35 x 35 cm. Remove all the cling film and place the beef roll on the pastry.",
+              "time": {
+                "active": 10
+              }
+            },
+            {
+              "text": "Brush the edges with egg yolk, wrap, trim any thick folds and seal. Place it seam side down on baking paper, brush all over with egg yolk and refrigerate. Refrigerate the leftover yolk too.",
+              "time": {
+                "active": 10
+              }
+            },
+            {
+              "text": "Lift the solid fat off the sauce. If you are baking elsewhere, pack the Wellington, the sauce, the marrow and the leftover yolk with ice packs, and bring a large oven tray, foil, baking paper and a sharp knife. Refrigerate everything on arrival."
+            },
+            {
+              "heading": "Baking: start about 1 h 40 min before serving",
+              "text": "Preheat the oven to {temp:200/180} for {timer:30|oven}, with a large tray on the middle rack."
+            },
+            {
+              "text": "Brush each Wellington with the leftover yolk and score it lightly. Put it on the hot tray straight from the fridge, with at least 5 cm between two. Rotate the tray once, after 20 minutes. Bake by the thickness of the beef before the pastry went on: {timer:30-32|7 cm beef} for about 7 cm, {timer:35-38|8-9 cm beef} for 8-9 cm, or {timer:40-43|10 cm beef} for about 10 cm.",
+              "time": {
+                "passive": 40
+              }
+            },
+            {
+              "text": "Rest for {timer:20|rest}, uncovered."
+            },
+            {
+              "text": "While it rests, boil the sauce over a medium-high heat, then take it off the heat. Finely chop the marrow and whisk it in, a little at a time. Do not boil the sauce again."
+            },
+            {
+              "text": "Cut each Wellington into 5 thick slices and serve with the sauce."
+            }
+          ],
+          "tips": [
+            "One Wellington feeds 5. Set the servings to 10 for two, and every amount follows, the crepes and the sauce included.",
+            "Ask the butcher to cut the marrow bones into 5 cm pieces or to split them lengthwise.",
+            "Use the beef fat for searing and frying once it is ready: about 1 tbsp for each piece of beef and 2-3 tsp for each batch of mushrooms. Keep what is left in the fridge for roast potatoes.",
+            "About 6-10 crepes wrap a 1 kg fillet, depending on the pan. For more crepes, or a sweet batch for dessert, use the Savoury and Sweet Crepes recipe.",
+            "Allow 80-100 ml of sauce per person. Whisk in 2-3 tbsp of chopped marrow for each litre. A sauce like jelly in the fridge is normal because of the bones, and it melts when heated.",
+            "If the evening runs late, refrigerate everything and roll early the next morning instead.",
+            "If the pastry is pale, bake for up to 5 more minutes. If it browns too early, cover it loosely with foil. If the slices are too rare, return them to the oven for 3-5 minutes. For anyone pregnant, elderly, very young or with weak immunity, cook their slices until no pink remains.",
+            "With a second cook, one does the mushrooms, the crepes and the washing up while the other does the beef, the sauce and the rolling."
+          ]
+        }
+      ]
+    }
+  ],
   "related": [
     "sides/orange-asparagus",
     "desserts/french-classics/savoury-crepes"
