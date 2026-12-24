@@ -3,6 +3,7 @@
 	import { haveChoices, sameKind } from '$lib/recipe/keys';
 	import type { RecipeModel } from '$lib/recipe/recipe-model.svelte';
 	import type { PanShape, Unit, UnitSystem } from '$lib/types/recipe';
+	import { isVersion, optionOf } from '$lib/recipe/versions';
 	import Icon from './Icon.svelte';
 	import InfoTip from './InfoTip.svelte';
 	import Segmented from './Segmented.svelte';
@@ -12,7 +13,9 @@
 
 	const id = $props.id();
 	const recipe = $derived(model.data.recipe);
-	const choices = $derived(haveChoices(model.keyed));
+	const versions = $derived((recipe.variants ?? []).filter(isVersion));
+	const swaps = $derived((recipe.variants ?? []).filter((variant) => !isVersion(variant)));
+	const choices = $derived(haveChoices(model.keyedVersion));
 	const multipliers = [
 		{ value: '0.5', label: '½x' },
 		{ value: '1', label: '1x' },
@@ -109,6 +112,26 @@
 
 <section aria-labelledby="{id}-title">
 	<h2 id="{id}-title" class="sr-only">Adjust the recipe</h2>
+	{#each versions as variant (variant.key)}
+		{@const chosen = optionOf(variant, model.chosenVariants)}
+		<div class="version">
+			<label class="label" for="{id}-version-{variant.key}">{variant.label}</label>
+			<select
+				id="{id}-version-{variant.key}"
+				value={chosen?.key}
+				disabled={!model.ready}
+				aria-describedby={chosen?.summary ? `${id}-version-${variant.key}-about` : undefined}
+				onchange={(event) => model.setVariant(variant.key, event.currentTarget.value)}
+			>
+				{#each variant.options as option (option.key)}
+					<option value={option.key}>{option.label}</option>
+				{/each}
+			</select>
+			{#if chosen?.summary}
+				<p class="help" id="{id}-version-{variant.key}-about">{chosen.summary}</p>
+			{/if}
+		</div>
+	{/each}
 	<details class="panel" class:settled bind:open>
 		<summary class="fold">
 			<span class="state"
@@ -148,7 +171,7 @@
 				/>
 			</div>
 
-			{#each recipe.variants ?? [] as variant (variant.key)}
+			{#each swaps as variant (variant.key)}
 				<Segmented
 					legend={variant.label}
 					name="{id}-variant-{variant.key}"
@@ -295,6 +318,24 @@
 		border: 1px solid var(--colour-line);
 		border-radius: var(--radius-m);
 		background: var(--colour-tint);
+	}
+
+	.version {
+		display: grid;
+		gap: var(--space-1);
+		justify-items: start;
+	}
+
+	/* 16 px at least, so a phone does not zoom in on the menu. */
+	.version select {
+		inline-size: min(100%, 24rem);
+		color: var(--colour-primary);
+		font-size: max(1rem, var(--text-m));
+		font-weight: 700;
+	}
+
+	.version select:disabled {
+		opacity: 1;
 	}
 
 	.fold {

@@ -38,7 +38,18 @@ const ORDER: Record<Kind, string[]> = {
 	],
 	step: ['heading', 'text', 'key', 'time'],
 	variant: ['key', 'label', 'options'],
-	option: ['key', 'label', 'default', 'ingredients', 'steps', 'tips'],
+	option: [
+		'key',
+		'label',
+		'default',
+		'summary',
+		'times',
+		'ingredientGroups',
+		'method',
+		'ingredients',
+		'steps',
+		'tips'
+	],
 	plain: []
 };
 
@@ -46,7 +57,7 @@ const CHILD: Partial<Record<Kind, Record<string, Kind>>> = {
 	recipe: { ingredientGroups: 'group', steps: 'step', variants: 'variant' },
 	group: { items: 'ingredient' },
 	variant: { options: 'option' },
-	option: {}
+	option: { ingredientGroups: 'group', method: 'step' }
 };
 
 const empty = (value: unknown) =>

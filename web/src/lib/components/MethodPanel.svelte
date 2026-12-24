@@ -25,7 +25,7 @@
 	const tickOf = (step: ScaledStep, number: number) =>
 		stepTick({
 			key: step.key,
-			text: model.data.recipe.steps[number - 1]?.text ?? step.text
+			text: model.recipe.steps[number - 1]?.text ?? step.text
 		});
 	const done = $derived(ticks.countOf(steps.map((step, i) => tickOf(step, i + 1))));
 	/** Until the cook has found it, the number circles say they can be tapped. */

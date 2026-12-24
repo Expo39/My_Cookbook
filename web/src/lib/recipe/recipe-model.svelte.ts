@@ -9,6 +9,7 @@ import type {
 } from '$lib/types/recipe';
 import { CONVERTIBLE, formatShown } from './format';
 import { withKeys } from './keys';
+import { chosenVersion, isVersion, optionOf, timesSummary } from './versions';
 import { parseState, toRequest, writeState, type ScaleChoice, type ViewState } from './url-state';
 
 const EPSILON = 1e-6;
@@ -32,6 +33,24 @@ export class RecipeModel {
 	}
 
 	chosenVariants = $derived(this.#validVariants());
+
+	/** The recipe as written, for the version the reader has chosen. */
+	recipe = $derived.by(() => chosenVersion(this.data.recipe, this.chosenVariants));
+	/** The same with a key on every amount, to scale by what the reader has. */
+	keyedVersion = $derived.by(() => chosenVersion(this.keyed, this.chosenVariants));
+
+	/** The chosen version's own times; `undefined` when it keeps the recipe's. */
+	times = $derived.by(() =>
+		this.recipe.times === this.data.recipe.times ? undefined : timesSummary(this.recipe.times)
+	);
+
+	/** The names of the versions on the page, e.g. "Classic"; empty for a recipe with only one. */
+	versionLabel = $derived.by(() =>
+		(this.data.recipe.variants ?? [])
+			.filter(isVersion)
+			.map((variant) => optionOf(variant, this.chosenVariants)?.label)
+			.join(', ')
+	);
 
 	state = $derived<ViewState>({
 		scale: this.scale,
@@ -117,6 +136,12 @@ export class RecipeModel {
 	}
 
 	setVariant(key: string, option: string): void {
+		// Another version may not list the ingredient scaled by, or list it elsewhere: the servings
+		// on the page are kept, and the picked units, which go by position, are not.
+		if (this.data.recipe.variants?.some((v) => v.key === key && isVersion(v))) {
+			if (this.scale.kind === 'have') this.setServings(this.view.servings);
+			this.picked = {};
+		}
 		this.variants = { ...this.variants, [key]: option };
 	}
 

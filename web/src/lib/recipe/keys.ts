@@ -1,4 +1,4 @@
-import type { Recipe, Unit } from '$lib/types/recipe';
+import type { IngredientGroup, Recipe, Unit } from '$lib/types/recipe';
 
 const slug = (text: string) =>
 	text
@@ -14,8 +14,16 @@ const slug = (text: string) =>
  */
 export function withKeys(recipe: Recipe): Recipe {
 	const copy = structuredClone(recipe);
-	const taken = new Set(copy.ingredientGroups.flatMap((g) => g.items.map((i) => i.key)));
-	for (const item of copy.ingredientGroups.flatMap((g) => g.items)) {
+	keyGroups(copy.ingredientGroups);
+	for (const option of copy.variants?.flatMap((variant) => variant.options) ?? []) {
+		if (option.ingredientGroups) keyGroups(option.ingredientGroups);
+	}
+	return copy;
+}
+
+function keyGroups(groups: IngredientGroup[]): void {
+	const taken = new Set(groups.flatMap((g) => g.items.map((i) => i.key)));
+	for (const item of groups.flatMap((g) => g.items)) {
 		if (item.key || !item.amount) continue;
 		const stem = slug(item.item ?? '');
 		let key = stem;
@@ -23,7 +31,6 @@ export function withKeys(recipe: Recipe): Recipe {
 		taken.add(key);
 		item.key = key;
 	}
-	return copy;
 }
 
 export interface HaveChoice {
